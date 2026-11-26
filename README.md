@@ -11,7 +11,7 @@ intermedio usa los estados compartidos de las materias y el Seminario Integrador
 
 **[Abrir el tracker](https://fabricalliari.github.io/UTNtracker/)**
 
-La versión independiente permite elegir Campus, Valle de bloques, Acero y ceniza o Vidrio,
+La versión independiente permite elegir Campus, Valle de bloques, Acero y ceniza, Matrix, Liquid Glass o Frutiger Aero,
 con acento propio y modo claro u oscuro. Dentro de ModernSysacad hereda esos ajustes de la
 extensión. Para llevar tu avance desde el sitio original o entre vistas, exportá un respaldo
 JSON desde el menú lateral e importalo donde quieras continuar.

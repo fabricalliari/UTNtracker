@@ -10,7 +10,9 @@ export const ESTILOS = {
   campus: { nombre: 'Campus', acento: '#007e72' },
   blocks: { nombre: 'Valle de bloques', acento: '#598a2a' },
   eclipse: { nombre: 'Acero y ceniza', acento: '#c04750' },
-  glass: { nombre: 'Vidrio', acento: '#287bc5' },
+  matrix: { nombre: 'Matrix', acento: '#37cf74' },
+  glass: { nombre: 'Liquid Glass', acento: '#287bc5' },
+  aero: { nombre: 'Frutiger Aero', acento: '#188cab' },
 } as const;
 
 type Estilo = keyof typeof ESTILOS;
@@ -65,7 +67,8 @@ export function ProveedorTema({ children }: { children: ReactNode }) {
       if (datos?.version !== 1) return;
       if (datos.type === 'modern-sysacad:appearance') {
         if (datos.theme !== 'light' && datos.theme !== 'dark') return;
-        const apariencia = validar(datos.theme === 'dark' ? 'oscuro' : 'claro', datos.preset, datos.accent);
+        const estilo = esEstilo(datos.style) ? datos.style : datos.preset;
+        const apariencia = validar(datos.theme === 'dark' ? 'oscuro' : 'claro', estilo, datos.accent);
         if (!apariencia) return;
         setIntegrada(apariencia);
         window.parent.postMessage({ type: 'utntracker:ready', version: 1 }, evento.origin);
