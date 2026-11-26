@@ -303,6 +303,7 @@ function cumple(
  * `true` si sus correlativas siguen cumplidas.
  */
 export function puedeCursar(materia: Materia, progreso: Progreso, grafo: Grafo): boolean {
+  if (materia.correlativasSinPublicar) return false;
   const { regularizadas, aprobadas } = materia.correlativas.paraCursar;
   return (
     regularizadas.every((id) => cumple(grafo, progreso, id, 'regularizada')) &&
@@ -319,7 +320,7 @@ export function puedeCursar(materia: Materia, progreso: Progreso, grafo: Grafo):
  * Devuelve `false` para la PPS, que no rinde final.
  */
 export function puedeRendirFinal(materia: Materia, progreso: Progreso, grafo: Grafo): boolean {
-  if (!tieneFinal(materia)) return false;
+  if (!tieneFinal(materia) || materia.correlativasSinPublicar) return false;
   if (estadoDe(progreso, materia.slug) !== 'regular') return false;
   return materia.correlativas.paraRendir.aprobadas.every((id) =>
     cumple(grafo, progreso, id, 'aprobada'),
@@ -525,7 +526,7 @@ export function desbloqueaEnCadena(slug: string, progreso: Progreso, grafo: Graf
 function ordenDePlan(grafo: Grafo, slug: string): number {
   const m = grafo.porSlug.get(slug);
   if (m === undefined) return Number.MAX_SAFE_INTEGER;
-  return m.nivel * 1000 + m.id;
+  return m.nivel * 1000 + (m.codigoFRT ?? m.id);
 }
 
 /**
@@ -720,7 +721,7 @@ export type NivelElectiva = 3 | 4 | 5;
 
 export interface RequisitoElectivasNivel {
   nivel: NivelElectiva;
-  /** Horas exigidas por la Ord. 1877: 96 / 144 / 240. */
+  /** Horas semanales exigidas por el plan FRT: 4 / 6 / 10. */
   requeridas: number;
   /** Horas con el final aprobado. Son las que cuentan. */
   aprobadas: number;
@@ -742,8 +743,7 @@ export interface ResumenElectivas {
 }
 
 /**
- * Horas de electivas acumuladas por nivel contra lo que exige la Ord. 1877
- * (96 hs en nivel 3 + 144 en nivel 4 + 240 en nivel 5 = 480).
+ * Horas semanales de electivas acumuladas por nivel según el plan regional.
  *
  * **No alcanza con "aprobar N electivas"**: el requisito es por horas Y por
  * nivel. Un excedente de nivel 5 no cubre el faltante de nivel 3.
@@ -763,8 +763,8 @@ export function horasElectivasPorNivel(progreso: Progreso, grafo: Grafo): Resume
     if (e.nivel !== 3 && e.nivel !== 4 && e.nivel !== 5) continue;
     const nivel: NivelElectiva = e.nivel;
     const estado = estadoDe(progreso, e.slug);
-    if (estado === 'aprobada') aprobadas[nivel] += e.horasTotales;
-    else if (estado === 'cursando' || estado === 'regular') enProgreso[nivel] += e.horasTotales;
+    if (estado === 'aprobada') aprobadas[nivel] += e.horasSemanales;
+    else if (estado === 'cursando' || estado === 'regular') enProgreso[nivel] += e.horasSemanales;
   }
 
   const porNivel = {} as Record<NivelElectiva, RequisitoElectivasNivel>;
@@ -782,7 +782,7 @@ export function horasElectivasPorNivel(progreso: Progreso, grafo: Grafo): Resume
   }
 
   const totalAprobadas = aprobadas[3] + aprobadas[4] + aprobadas[5];
-  // Para el % global topeamos por nivel: 300 hs de nivel 5 no tapan 0 de nivel 3.
+  // Para el porcentaje global se limita el aporte al requisito de cada nivel.
   const acreditadas =
     Math.min(aprobadas[3], requeridasPorNivel[3]) +
     Math.min(aprobadas[4], requeridasPorNivel[4]) +

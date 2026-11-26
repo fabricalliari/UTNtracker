@@ -5,11 +5,16 @@ de la **UTN Facultad Regional Tucumán**. El estudiante marca su avance y ve en 
 materias se le desbloquean, qué finales tiene habilitados y cuánto le falta para el título
 intermedio de Analista.
 
-> **Estado: Fase 3 terminada + próximos finales.** El tracker funciona de punta a punta: marcás materias con el
-> clic derecho, el grafo se recalcula, el avance se guarda en `localStorage` y los paneles de
-> estadísticas y de selección están completos.
+Fork de [UTNtracker, de Mateo Rusconi](https://github.com/mateorusconi/UTNtracker).
+El mapa de Ingeniería sigue la grilla regional del Plan 2023. El seguimiento del título
+intermedio usa los estados compartidos de las materias y el Seminario Integrador.
 
-**En vivo: [mateorusconi.github.io/UTNtracker](https://mateorusconi.github.io/UTNtracker/)**
+**[Abrir el tracker](https://fabricalliari.github.io/UTNtracker/)**
+
+La versión independiente permite elegir Campus, Valle de bloques, Acero y ceniza o Vidrio,
+con acento propio y modo claro u oscuro. Dentro de ModernSysacad hereda esos ajustes de la
+extensión. Para llevar tu avance desde el sitio original o entre vistas, exportá un respaldo
+JSON desde el menú lateral e importalo donde quieras continuar.
 
 ---
 
@@ -220,7 +225,7 @@ Devuelve también electivas y el Seminario; filtrá con `esDelPlan` si querés e
 | Función | Devuelve |
 |---|---|
 | `estadisticas(progreso, grafo)` | Contadores sobre **36 obligatorias + PPS = 37**. No incluye electivas ni Seminario. |
-| `horasElectivasPorNivel(progreso, grafo)` | Horas aprobadas vs. 96 / 144 / 240. El excedente de un nivel **no** compensa a otro. |
+| `horasElectivasPorNivel(progreso, grafo)` | Horas semanales aprobadas vs. 4 / 6 / 10 por nivel. |
 | `progresoTituloIntermedio(progreso, grafo)` | Avance sobre las 24 del Analista (1..23 + Seminario). |
 
 ### Lo que se persiste
@@ -357,27 +362,16 @@ se cuentan aparte (`+ 3 electivas`) en vez de ofrecer un clic que no llevaría a
 
 ---
 
-## Electivas (`src/components/paneles/electivas.tsx`)
+## Electivas
 
-Las 18 del catálogo, en un diálogo aparte que se abre con **`Ver electivas`** desde el panel de
-estadísticas.
+El catálogo se abre desde la barra superior o el panel de estadísticas. Incluye las 19
+electivas de la grilla regional y dos de la Res. CD FRT N.º 1082/2026. Permite buscarlas
+por nombre y registrar el estado. El mínimo es de 4 horas semanales en tercero, 6 en cuarto
+y 10 en quinto. Cada tarjeta indica el dictado, las horas y las correlativas disponibles.
 
-**No están en el mapa** por dos razones: no son correlativas de nada, así que colgarían de los
-bordes del grafo ensuciándolo; y sobre todo porque el requisito no es aprobar N materias sino
-**juntar horas por nivel**, que es una lectura de tabla y no de grafo.
-
-Cada tarjeta muestra el nombre, el **tag de régimen** (`1° cuat.` / `2° cuat.` / `1° y 2° cuat.`),
-las horas, el área, las correlativas con ✓/✗ según tu avance, el aviso si el dato viene de un PDF
-escaneado, y un selector de los 5 estados. Marcar una mueve el contador de horas de su nivel al
-instante — y sale con `Deshacer`, igual que en el mapa.
-
-Arriba van los tres contadores contra 96 / 144 / 240 hs, con las horas que faltan y las que están
-en curso.
-
-Un dato que sale de mirar el catálogo: en 3° **todas** las electivas son de 64 hs y el requisito
-es de 96, así que ahí hacen falta dos sí o sí. En 4° el mínimo son 2 (96 + 64 = 160) y en 5° son
-3 (96 + 96 + 64 = 256). O sea, **mínimo 7 electivas** para recibirte, y hasta 9 si elegís todas
-de 64.
+Cuando todavía falta un dato publicado, la tarjeta lo indica. En Programación de Aplicaciones
+Distribuidas el plan indica segundo cuatrimestre y 4 horas semanales. Las correlativas están
+por confirmar. Las dos incorporaciones de la resolución tienen cuatrimestre por confirmar.
 
 ### El tag de régimen
 
@@ -447,108 +441,19 @@ publicar. Confirmá siempre antes de anotarte.
 
 ---
 
-## Salida esperada del validador
+## Validación y fuentes del plan
 
-```
-──────────────────────────────────────────────────────────────────────────────
-VALIDADOR DE PLAN · Ingeniería en Sistemas de Información · Plan 2023
-Universidad Tecnológica Nacional — Facultad Regional Tucumán · Ord. CS N° 1877/2022
-──────────────────────────────────────────────────────────────────────────────
+Ejecutá `npm run check` para verificar tipos, estructura académica y pruebas. El dataset
+incluye 36 asignaturas de Ingeniería, la PPS, el Seminario Integrador y 21 electivas.
+Los códigos regionales se muestran en el mapa. Los identificadores internos de las materias
+se conservan para abrir respaldos anteriores.
 
-RESUMEN
-  Asignaturas obligatorias .... 36
-  PPS ......................... 200 hs
-  Materias del plan (total) ... 38 (incluye Seminario Integrador)
-  Electivas en catálogo ....... 18
-  Aristas de correlatividad ... 293
+- [Grilla regional publicada por UTN Tucumán](https://frt.utn.edu.ar/wp-content/uploads/2026/09/planEstudio-ISI-2023.pdf) para niveles, dictado y horas de la carrera.
+- [Diseño curricular del Departamento de Sistemas](https://sistemasfrtutn.ar/institucional/diseno-curricular/) para complementar el listado de correlativas.
+- [Res. CD FRT N.º 1082/2026](https://sistemasfrtutn.ar/wp-content/uploads/2026/07/Ampliar-Res.-2386-25-agregando-Electivas.-Res.-1082.pdf) para las incorporaciones al catálogo.
 
-CARGA HORARIA
-  Nivel 1 .....................  768 hs  (8 asignaturas)
-  Nivel 2 .....................  768 hs  (8 asignaturas)
-  Nivel 3 .....................  648 hs  (7 asignaturas)
-  Nivel 4 .....................  600 hs  (7 asignaturas)
-  Nivel 5 .....................  528 hs  (6 asignaturas)
-  ────────────────────────────────────────
-  Obligatorias ................ 3312 hs
-  Electivas ...................  480 hs
-  PPS .........................  200 hs
-  TOTAL ....................... 3992 hs
-
-REGLAS (14)
-  ✔ slugs-unicos
-  ✔ ids-unicos
-  ✔ referencias-existentes
-  ✔ sin-autorreferencias
-  ✔ sin-ciclos
-  ✔ orden-de-niveles
-  ✔ carga-horaria-obligatoria
-  ✔ cantidad-de-asignaturas
-  ✔ titulo-intermedio
-  ✔ requisito-electivas
-  ✔ smoke-disponibles-iniciales
-  ⚠ rendir-incluye-cursar (3)
-  ✔ horas-vs-regimen
-  ⚠ requiere-verificacion (2)
-
-  ... 5 avisos ...
-
-──────────────────────────────────────────────────────────────────────────────
-✔ DATASET VÁLIDO — 14 reglas, 0 errores, 5 avisos.
-──────────────────────────────────────────────────────────────────────────────
-```
-
-Los totales de referencia del §2.5 del prompt maestro dan exactos: **3.312 + 480 + 200 = 3.992 hs**.
-
----
-
-## Fuentes del dataset y avisos abiertos
-
-Las electivas se cargaron primero desde el OCR de las Res. 2386/2025 y 1082/2026 —PDFs
-escaneados, con partes ilegibles— y después se contrastaron contra la tabla
-**«Correlativas Plan 2023 - Electivas»** que publica el Departamento en su página de Diseño
-Curricular, que trae 21 registros.
-
-Ese cruce resolvió 4 de los 5 `requiereVerificacion`, corrigió 3 filas y sumó 2 electivas.
-Los avisos bajaron de **12 a 5**.
-
-| Electiva | Qué cambió |
-|---|---|
-| Seguridad Informática | Tenía la tabla **vacía** y figuraba disponible desde el día uno. Ahora pide Análisis de SI (16) regularizada. |
-| Fundamentos de Ingeniería de Datos | El OCR había sumado Paradigmas (14) como aprobada; no figura. Queda solo Algoritmos (6). |
-| Diseño de Redes LAN Modernas | Suma Comunicación de Datos (21) aprobada, que el OCR no tomó. |
-| Introducción al Análisis de Datos | Suma Análisis Numérico (22) regularizada y Bases de Datos (19) aprobada. |
-| Ingeniería de Datos | Diseño de SI (23) va en la columna de aprobadas para cursar. |
-| Sistemas de Gestión de la Calidad | Cursada confirmada tal como estaba. |
-| **Heurísticas y Auto Machine Learning** (4°) · **Testing Automatizado de Software** (5°) | Nuevas. Sin área ni bloque publicados: quedan sin completar. |
-
-### Lo que sigue abierto (5 avisos)
-
-**Conflicto de fuentes en Auditoría en SI.** El OCR de la Res. 2386 exige 8 y 16 aprobadas; la
-tabla del Departamento deja esa columna vacía. Mantenemos el criterio **más exigente**: quitar un
-requisito habilitaría una inscripción que puede rebotar en la ventanilla. Marcada con
-`requiereVerificacion`.
-
-**La columna "para rendir" de las electivas no la publica nadie.** La tabla del Departamento solo
-trae Regular/Aprobada para cursar. Para las filas confirmadas aplicamos la misma interpretación
-que la Ord. 1878 le da a las obligatorias (ver `corr()`): para el final hay que tener todo
-aprobado. Las tres que siguen sin confirmar —Seguridad en Redes, Auditoría, Agilidad— conservan lo
-que dijo el OCR, y por eso el validador las sigue marcando.
-
-**Seminario Integrador:** la carga horaria no figura en la Ord. 1911.
-
-### Lo que NO incorporamos
-
-La tabla del Departamento lista 21 electivas; nosotros cargamos 18. Quedaron afuera tres:
-
-- **Gestión de Procesos de Negocio** y **Programación de Aplicaciones Distribuidas**: la tabla
-  las lista sin correlativas y **sin carga horaria**. Sin horas no entran en el contador de
-  96/144/240 sin inventar el dato.
-- **Sistemas de Información Geográficos**: pide *"Gestión de Datos"*, que es una materia del
-  **Plan 2008** (en el 2023 es Bases de Datos), y *"Todas las Materias del 2° Nivel Excepto
-  Física 2"*, que es una regla y no una lista. Esa fila parece copiada de la tabla del plan viejo.
-
-La tabla del Departamento también tiene erratas de tipeo (*"inofrmación"*, *"Infrasestructura"*,
-*"Estádistica"*, *"Diseños de Sistemas"*): está mantenida a mano, no la trates como infalible.
+El validador informa los requisitos de rendida de electivas que conviene validar con el
+Departamento y las asignaciones de mesas inferidas a partir de los nombres del Plan 2008.
 
 ---
 

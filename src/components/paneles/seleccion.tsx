@@ -119,12 +119,12 @@ export function PanelSeleccion({ slug }: { slug: string }) {
 
       {/* MATERIA PRIORITARIA — el cuello de botella que conviene destrabar */}
       {enCadena.length > UMBRAL_PRIORITARIA && (
-        <div className="mt-3 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2.5">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-300">
+        <div className="mt-3 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2.5">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-primary uppercase dark:text-orange-300">
             <Sparkles className="size-3.5" />
             Materia prioritaria
           </p>
-          <p className="mt-1 text-xs text-orange-700/90 dark:text-orange-300/90">
+          <p className="mt-1 text-xs text-primary/90">
             Desbloquea {enCadena.length} materias en cadena para tu progreso actual.
           </p>
         </div>

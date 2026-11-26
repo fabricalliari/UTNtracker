@@ -18,19 +18,7 @@ import type { EstadoMateria, Habilitacion, Materia } from '../data/plan-utn-frt-
 // ACENTO
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Color de acento de la carrera. La referencia usa ámbar para ingeniería.
- * Cambiá esto y cambian anillos de progreso, resaltados y selección.
- */
-export const ACENTO = {
-  nombre: 'naranja',
-  hex: '#f97316', // orange-500
-  texto: 'text-orange-600 dark:text-orange-400',
-  fondo: 'bg-orange-500',
-  fondoSuave: 'bg-orange-500/10',
-  borde: 'border-orange-500/60',
-  anillo: 'ring-orange-500',
-} as const;
+export const ACENTO = 'var(--primary)';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LOS 7 ESTADOS VISUALES DE LA TARJETA (§4.2)
@@ -98,7 +86,7 @@ export const ESTILO_ELECTIVA =
   'border-dashed border-violet-500/50 bg-violet-50/60 dark:border-violet-400/50 dark:bg-violet-950/20';
 
 /** Overlay de la materia seleccionada: anillo punteado en el acento. */
-export const ESTILO_SELECCIONADA = 'outline-2 outline-dashed outline-offset-2 outline-orange-500';
+export const ESTILO_SELECCIONADA = 'outline-2 outline-dashed outline-offset-2 outline-primary';
 
 /**
  * Acento extra de las integradoras (16, 23, 30, 36 y Seminario Integrador):
@@ -106,7 +94,7 @@ export const ESTILO_SELECCIONADA = 'outline-2 outline-dashed outline-offset-2 ou
  * reales del plan y merecen destacarse sin pelear con el ícono de estado.
  */
 export const ESTILO_INTEGRADORA =
-  'pointer-events-none absolute left-0 top-1/2 h-7 w-[3px] -translate-y-1/2 rounded-r-full bg-orange-500/75';
+  'pointer-events-none absolute left-0 top-1/2 h-7 w-[3px] -translate-y-1/2 rounded-r-full bg-primary/75';
 
 /**
  * Qué variante visual le toca a una materia.

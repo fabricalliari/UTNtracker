@@ -98,9 +98,9 @@ export function PanelEstadisticas() {
       <Separador>Electivas</Separador>
       <div className="space-y-2.5 px-4">
         <div className="flex items-baseline justify-between text-sm">
-          <span className="text-zinc-500 dark:text-zinc-400">Horas acreditadas</span>
+          <span className="text-zinc-500 dark:text-zinc-400">Horas semanales</span>
           <span className="tabular-nums">
-            {electivas.totalAprobadas} / {electivas.totalRequeridas} hs
+            {electivas.totalAprobadas} / {electivas.totalRequeridas}
           </span>
         </div>
 
@@ -117,7 +117,7 @@ export function PanelEstadisticas() {
                       : 'tabular-nums text-zinc-500 dark:text-zinc-400'
                   }
                 >
-                  {nivel.aprobadas} / {nivel.requeridas} hs
+                  {nivel.aprobadas} / {nivel.requeridas} h/sem
                 </span>
               </div>
               <div
@@ -134,7 +134,7 @@ export function PanelEstadisticas() {
         })}
 
         <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-          La Ord. 1877 exige horas por nivel: el excedente de uno no cubre el faltante de otro.
+          El plan regional fija un requisito por nivel.
         </p>
       </div>
 
@@ -146,7 +146,7 @@ export function PanelEstadisticas() {
             className="flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-sm transition hover:bg-black/5 dark:hover:bg-white/5"
             style={{ borderColor: 'var(--border)' }}
           >
-            <CalendarClock className="size-4 shrink-0 text-orange-500" />
+            <CalendarClock className="size-4 shrink-0 text-primary" />
             <span>Próximos finales</span>
             <span className="ml-auto text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
               {stats.finalesHabilitados} de {stats.regulares}
@@ -157,7 +157,7 @@ export function PanelEstadisticas() {
           type="button"
           onClick={() => usarMapa.getState().setElectivasAbiertas(true)}
           title="Catálogo de electivas habilitadas en FRT"
-          className="w-full rounded-lg bg-orange-500/15 px-3 py-2 text-sm font-medium text-orange-600 transition hover:bg-orange-500/25 dark:text-orange-400"
+          className="w-full rounded-lg bg-primary/15 px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary/25 dark:text-primary"
         >
           Ver electivas
         </button>

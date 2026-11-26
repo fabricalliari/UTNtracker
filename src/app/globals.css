@@ -20,7 +20,8 @@
   --card-foreground: #18181b;
   --popover: #ffffff;
   --popover-foreground: #18181b;
-  --primary: #f97316; /* acento: naranja (orange-500) */
+  --acento-personal: #007e72;
+  --primary: color-mix(in srgb, var(--acento-personal) 64%, #142228);
   --primary-foreground: #1c1917;
   --secondary: #f4f4f5; /* zinc-100 */
   --secondary-foreground: #27272a;
@@ -30,7 +31,7 @@
   --accent-foreground: #18181b;
   --border: rgb(0 0 0 / 0.1);
   --input: rgb(0 0 0 / 0.12);
-  --ring: #f97316;
+  --ring: var(--primary);
   --radius: 0.75rem;
 
   /* Superficies propias del mapa. */
@@ -49,7 +50,7 @@
   --card-foreground: #f4f4f5;
   --popover: #111113;
   --popover-foreground: #f4f4f5;
-  --primary: #f97316;
+  --primary: color-mix(in srgb, var(--acento-personal) 56%, #f6faff);
   --primary-foreground: #1c1917;
   --secondary: #1c1c1f;
   --secondary-foreground: #e4e4e7;
@@ -57,7 +58,6 @@
   --muted-foreground: #a1a1aa; /* zinc-400 */
   --border: rgb(255 255 255 / 0.08);
   --input: rgb(255 255 255 / 0.1);
-  --ring: #f97316;
 
   /* El lienzo va MÁS CLARO que la barra y el rail: así el mapa se lee como la
      superficie de trabajo y el chrome se hunde. Es lo que hace la referencia
@@ -68,6 +68,50 @@
   --columna: rgb(255 255 255 / 0.02);
   --columna-borde: rgb(255 255 255 / 0.08);
   --barra: #0c0b0d;
+}
+
+html[data-estilo] {
+  --background: var(--barra);
+  --card: var(--panel);
+  --popover: var(--barra);
+  --puntos: color-mix(in srgb, var(--primary) 30%, transparent);
+  --columna-borde: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+html[data-estilo='campus'] { --barra: #f5f9f8; --lienzo: #edf4f2; }
+html[data-estilo='campus'].dark { --barra: #101d25; --lienzo: #152933; }
+
+html[data-estilo='blocks'] {
+  --barra: #eee7cb;
+  --lienzo: #dee8cd;
+  --radius: 0.375rem;
+  --panel: color-mix(in srgb, var(--barra) 91%, transparent);
+}
+html[data-estilo='blocks'].dark { --barra: #1f2818; --lienzo: #2a3924; }
+html[data-estilo='blocks'] :is(h2, h3, header) { font-family: var(--font-pixelify), monospace; }
+html[data-estilo='blocks'] .react-flow__node > div { border-top-width: 3px; box-shadow: 0 3px 0 #354a3b42; }
+html[data-estilo='blocks'] .react-flow {
+  background-image: linear-gradient(var(--columna-borde) 1px, transparent 1px), linear-gradient(90deg, var(--columna-borde) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+html[data-estilo='eclipse'] { --barra: #fbf0ef; --lienzo: #f2e5e5; --radius: 0.5rem; }
+html[data-estilo='eclipse'].dark { --barra: #1c1016; --lienzo: #2b1920; }
+html[data-estilo='eclipse'] :is(h2, h3) { font-family: Georgia, serif; }
+html[data-estilo='eclipse'] .react-flow { background-image: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 55%); }
+
+html[data-estilo='glass'] {
+  --barra: #edf5ff;
+  --lienzo: #e0ecf7;
+  --radius: 1rem;
+  --panel: color-mix(in srgb, var(--barra) 84%, transparent);
+}
+html[data-estilo='glass'].dark { --barra: #151f33; --lienzo: #203048; }
+html[data-estilo='glass'] .react-flow { background-image: radial-gradient(ellipse at 18% 12%, color-mix(in srgb, var(--primary) 19%, transparent), transparent 68%); }
+
+button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @theme inline {

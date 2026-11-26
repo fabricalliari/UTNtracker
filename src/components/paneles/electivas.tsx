@@ -5,13 +5,7 @@
  *  CATÁLOGO DE ELECTIVAS
  * ============================================================================
  *
- *  Las 16 electivas habilitadas en FRT para 2026–2029 (Res. CD 2386/2025 y
- *  1082/2026), agrupadas por nivel.
- *
- *  Es una vista aparte y no nodos del mapa porque las electivas no son
- *  correlativas de nada: colgarían de los bordes del grafo ensuciándolo. Y
- *  sobre todo porque **el requisito no es aprobar N materias sino juntar horas
- *  por nivel** (96 / 144 / 240), que es una lectura de tabla, no de grafo.
+ *  Oferta FRT agrupada por nivel y carga semanal.
  * ============================================================================
  */
 
@@ -26,11 +20,11 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import type { EstadoMateria, Materia } from '../../data/plan-utn-frt-isi-2023';
-import { NOMBRE_ESTADO, NOMBRE_REGIMEN, TAG_REGIMEN } from '../../lib/etiquetas';
+import { numeroVisible, NOMBRE_ESTADO, NOMBRE_REGIMEN, TAG_REGIMEN } from '../../lib/etiquetas';
 import { derivar, grafoPorDefecto, horasElectivasPorNivel, type NivelElectiva } from '../../lib/grafo';
 import { estaAprobada, estaRegularizada, estadoDe } from '../../lib/progreso';
 import { ESTILO_NODO, cx, varianteDe } from '../../lib/theme';
@@ -38,6 +32,7 @@ import { usarMapa } from '../../store/usar-mapa';
 import { usarProgreso } from '../../store/usar-progreso';
 
 const NIVELES: readonly NivelElectiva[] = [3, 4, 5];
+const normalizar = (texto: string): string => texto.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
 const ESTADOS: readonly { estado: EstadoMateria; icono: LucideIcon; color: string }[] = [
   { estado: 'pendiente', icono: Circle, color: 'text-zinc-500 dark:text-zinc-400' },
@@ -52,6 +47,9 @@ export function DialogoElectivas() {
   const progreso = usarProgreso((estado) => estado.progreso);
   const grafo = useMemo(() => grafoPorDefecto(), []);
   const resumen = useMemo(() => horasElectivasPorNivel(progreso, grafo), [progreso, grafo]);
+  const [busqueda, setBusqueda] = useState('');
+  const consulta = normalizar(busqueda.trim());
+  const visibles = grafo.electivas.filter((e) => normalizar(e.nombre).includes(consulta));
 
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -68,6 +66,7 @@ export function DialogoElectivas() {
     <dialog
       ref={ref}
       onClose={cerrar}
+      aria-labelledby="titulo-electivas"
       className="m-auto hidden max-h-[85vh] open:flex w-[min(62rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
       style={{
         background: 'var(--popover)',
@@ -80,10 +79,9 @@ export function DialogoElectivas() {
         style={{ borderColor: 'var(--border)' }}
       >
         <div className="min-w-0">
-          <h2 className="text-base font-semibold">Electivas</h2>
+          <h2 id="titulo-electivas" className="text-base font-semibold">Electivas</h2>
           <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-            {grafo.electivas.length} habilitadas en FRT · Res. CD 2386/2025 y 1082/2026 + tabla
-            del Departamento
+            {grafo.electivas.length} materias del plan y el catálogo de UTN Tucumán
           </p>
         </div>
         <button
@@ -116,7 +114,7 @@ export function DialogoElectivas() {
                       : 'text-zinc-500 dark:text-zinc-400',
                   )}
                 >
-                  {nivel.aprobadas} / {nivel.requeridas} hs
+                  {nivel.aprobadas} / {nivel.requeridas} h/sem
                 </span>
               </div>
               <div
@@ -129,8 +127,8 @@ export function DialogoElectivas() {
                 />
               </div>
               <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                {nivel.cumple ? 'Cumplido' : `Faltan ${faltan} hs`}
-                {nivel.enProgreso > 0 && ` · ${nivel.enProgreso} hs en curso`}
+                {nivel.cumple ? 'Cumplido' : `Faltan ${faltan} h/sem`}
+                {nivel.enProgreso > 0 && ` · ${nivel.enProgreso} h/sem en curso`}
               </p>
             </div>
           );
@@ -140,19 +138,23 @@ export function DialogoElectivas() {
       {/* Catálogo */}
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
         <p className="mb-4 text-xs text-zinc-500 dark:text-zinc-400">
-          El requisito de la Ord. 1877 es por <strong>horas y por nivel</strong>: no alcanza con
-          aprobar una cantidad de materias, y el excedente de un nivel no cubre el faltante de otro.
-          Como en 3° todas son de 64 hs y hace falta 96, ahí necesitás dos sí o sí.
+          El plan regional exige horas semanales de electivas en cada nivel. El excedente de un nivel no cubre el faltante de otro.
         </p>
+        <label className="mb-4 block text-xs font-medium">
+          Buscar electiva
+          <input type="search" value={busqueda} onChange={(evento) => setBusqueda(evento.target.value)}
+            className="mt-1 block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
+        </label>
+        {visibles.length === 0 && <p role="status" className="text-sm text-muted-foreground">No hay electivas que coincidan.</p>}
 
         {NIVELES.map((n) => {
-          const delNivel = grafo.electivas.filter((e) => e.nivel === n);
-          const ofertadas = delNivel.reduce((acc, e) => acc + e.horasTotales, 0);
+          const delNivel = visibles.filter((e) => e.nivel === n);
+          if (delNivel.length === 0) return null;
           return (
             <section key={n} className="mb-6 last:mb-0">
               <div className="mb-2.5 flex items-center gap-2">
                 <h3 className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-                  {n}° nivel · {delNivel.length} electivas · {ofertadas} hs ofertadas
+                  {n}° nivel · {delNivel.length} {delNivel.length === 1 ? 'electiva' : 'electivas'}
                 </h3>
                 <span className="h-px flex-1" style={{ background: 'var(--border)' }} />
               </div>
@@ -207,25 +209,28 @@ function TarjetaElectiva({ electiva }: { electiva: Materia }) {
         <span
           className={cx(
             'shrink-0 text-[11px] tabular-nums',
-            electiva.horasTotales === 0 ? 'text-amber-600 dark:text-amber-400' : 'opacity-70',
+            electiva.horasSemanales === 0 ? 'text-amber-600 dark:text-amber-400' : 'opacity-70',
           )}
           title={
-            electiva.horasTotales === 0
+            electiva.horasSemanales === 0
               ? 'El Departamento no publica la carga horaria: no suma al requisito'
               : undefined
           }
         >
-          {electiva.horasTotales === 0 ? 'sin hs' : `${electiva.horasTotales} hs`}
+          {electiva.horasSemanales === 0 ? 'Horas por confirmar' : `${electiva.horasSemanales} h/sem`}
         </span>
       </div>
 
       {electiva.areaConocimiento !== undefined && (
         <p className="mt-1 text-[11px] opacity-60">{electiva.areaConocimiento}</p>
       )}
+      {electiva.catalogoComplementario && (
+        <p className="mt-1 text-[11px] opacity-80">Res. FRT 1082/2026 · Cuatrimestre por confirmar</p>
+      )}
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
         {correlativas.length === 0 ? (
-          <span className="opacity-60">Sin correlativas registradas</span>
+          <span className="opacity-80">{electiva.correlativasSinPublicar ? 'Correlativas por confirmar' : 'Sin correlativas registradas'}</span>
         ) : (
           correlativas.map(({ id, exigencia }) => {
             const req = grafo.porId.get(id);
@@ -246,7 +251,7 @@ function TarjetaElectiva({ electiva }: { electiva: Materia }) {
                   <X className="size-3 opacity-40" />
                 )}
                 <span className={cumple ? '' : 'opacity-60'}>
-                  {id} · {req.nombre}
+                  {numeroVisible(req)} · {req.nombre}
                 </span>
               </span>
             );
@@ -285,7 +290,7 @@ function TarjetaElectiva({ electiva }: { electiva: Materia }) {
           );
         })}
         <span className="ml-auto text-[11px] opacity-70">
-          {derivada.habilitacion === 'bloqueada' ? 'Bloqueada' : NOMBRE_ESTADO[derivada.estado]}
+          {derivada.habilitacion === 'bloqueada' && !electiva.correlativasSinPublicar ? 'Bloqueada' : NOMBRE_ESTADO[derivada.estado]}
         </span>
       </div>
     </article>

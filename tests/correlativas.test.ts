@@ -172,7 +172,7 @@ describe('materia prioritaria (desbloqueo en cadena)', () => {
 
     // Y las electivas de 3° que dependen de Análisis de SI.
     const electivas = enCadena.filter((s) => !esDelPlan(materiaDe(grafo, s))).sort();
-    expect(electivas).toEqual(['el-seguridad-informatica', 'el-ux-productos', 'el-ux-ui']);
+    expect(electivas).toEqual(['el-gestion-procesos', 'el-ux-productos', 'el-ux-ui']);
   });
 
   it('devuelve vacío cuando aprobar la materia no destraba nada por sí solo', () => {
@@ -187,44 +187,43 @@ describe('materia prioritaria (desbloqueo en cadena)', () => {
 });
 
 describe('electivas: se cuentan horas por nivel, no materias', () => {
-  it('compara contra 96 / 144 / 240', () => {
+  it('compara contra 4 / 6 / 10 horas semanales', () => {
     const resumen = horasElectivasPorNivel({}, grafo);
 
-    expect(resumen.porNivel[3].requeridas).toBe(96);
-    expect(resumen.porNivel[4].requeridas).toBe(144);
-    expect(resumen.porNivel[5].requeridas).toBe(240);
-    expect(resumen.totalRequeridas).toBe(480);
+    expect(resumen.porNivel[3].requeridas).toBe(4);
+    expect(resumen.porNivel[4].requeridas).toBe(6);
+    expect(resumen.porNivel[5].requeridas).toBe(10);
+    expect(resumen.totalRequeridas).toBe(20);
     expect(resumen.cumpleTodo).toBe(false);
   });
 
   it('suma solo las electivas con el final aprobado', () => {
     const progreso = {
-      'el-cloud': { estado: 'aprobada' as const }, // nivel 4, 64 hs
-      'el-sgc': { estado: 'regular' as const }, // nivel 4, 96 hs, todavía no suma
+      'el-cloud': { estado: 'aprobada' as const },
+      'el-sgc': { estado: 'regular' as const },
     };
     const resumen = horasElectivasPorNivel(progreso, grafo);
 
-    expect(resumen.porNivel[4].aprobadas).toBe(64);
-    expect(resumen.porNivel[4].enProgreso).toBe(96);
+    expect(resumen.porNivel[4].aprobadas).toBe(4);
+    expect(resumen.porNivel[4].enProgreso).toBe(4);
     expect(resumen.porNivel[4].cumple).toBe(false);
   });
 
-  it('cumple el nivel 4 con 160 hs (96 + 64)', () => {
+  it('cumple el nivel 4 con dos electivas de 4 horas semanales', () => {
     const progreso = {
-      'el-sgc': { estado: 'aprobada' as const }, // 96 hs
-      'el-cloud': { estado: 'aprobada' as const }, // 64 hs
+      'el-sgc': { estado: 'aprobada' as const },
+      'el-cloud': { estado: 'aprobada' as const },
     };
     const resumen = horasElectivasPorNivel(progreso, grafo);
 
-    expect(resumen.porNivel[4].aprobadas).toBe(160);
+    expect(resumen.porNivel[4].aprobadas).toBe(8);
     expect(resumen.porNivel[4].cumple).toBe(true);
     expect(resumen.cumpleTodo).toBe(false); // faltan nivel 3 y 5
   });
 
   it('el excedente de un nivel NO tapa el faltante de otro', () => {
-    // Todas las electivas de nivel 5, que solas ya superan las 480 hs totales.
     const deNivel5 = grafo.electivas.filter((e) => e.nivel === 5);
-    const horasNivel5 = deNivel5.reduce((acc, e) => acc + e.horasTotales, 0);
+    const horasNivel5 = deNivel5.reduce((acc, e) => acc + e.horasSemanales, 0);
     const progreso = Object.fromEntries(
       deNivel5.map((e) => [e.slug, { estado: 'aprobada' as const }]),
     );
@@ -234,7 +233,7 @@ describe('electivas: se cuentan horas por nivel, no materias', () => {
     expect(resumen.totalAprobadas).toBeGreaterThan(resumen.totalRequeridas);
     expect(resumen.porNivel[5].cumple).toBe(true);
     expect(resumen.cumpleTodo).toBe(false);
-    // El % global topea por nivel: 240 de 480 acreditadas.
+    // Nivel 5 aporta hasta 10 de las 20 horas semanales requeridas.
     expect(resumen.porcentaje).toBe(50);
   });
 });

@@ -11,6 +11,7 @@ import {
   esDeIngenieria,
   estadisticas,
   horasElectivasPorNivel,
+  materiaDe,
   puedeCursar,
   puedeRendirFinal,
   tieneFinal,
@@ -30,8 +31,8 @@ import {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('Proyecto Final (36)', () => {
-  /** Lo mínimo para inscribirse a cursar: 25-26-30 regulares y 12-20-23 aprobadas. */
-  const paraCursarlo = combinar(regulares(25, 26, 30), aprobadas(12, 20, 23));
+  // El código 12 de FRT corresponde a Sintaxis, con ID interno 13.
+  const paraCursarlo = combinar(regulares(25, 26, 30), aprobadas(13, 20, 23));
 
   it('se cursa con 25-26-30 regulares y 12-20-23 aprobadas, sin tener todo el plan', () => {
     const d = derivadaPorId(36, paraCursarlo);
@@ -41,12 +42,12 @@ describe('Proyecto Final (36)', () => {
   });
 
   it('no se cursa si falta una sola de las regularizadas', () => {
-    const sinRedes = combinar(regulares(25, 30), aprobadas(12, 20, 23));
+    const sinRedes = combinar(regulares(25, 30), aprobadas(13, 20, 23));
     expect(derivadaPorId(36, sinRedes).puedeCursar).toBe(false);
   });
 
   it('no se cursa si una de las que exige aprobada está apenas regular', () => {
-    const conDesarrolloRegular = combinar(regulares(25, 26, 30, 20), aprobadas(12, 23));
+    const conDesarrolloRegular = combinar(regulares(25, 26, 30, 20), aprobadas(13, 23));
     expect(derivadaPorId(36, conDesarrolloRegular).puedeCursar).toBe(false);
   });
 
@@ -76,7 +77,7 @@ describe('Proyecto Final (36)', () => {
 
 describe('Práctica Profesional Supervisada (37)', () => {
   const pps = materia(37);
-  const requisitosDeProyectoFinal = combinar(regulares(25, 26, 30), aprobadas(12, 20, 23));
+  const requisitosDeProyectoFinal = combinar(regulares(25, 26, 30), aprobadas(13, 20, 23));
 
   it('no tiene final: se acredita', () => {
     expect(tieneFinal(pps)).toBe(false);
@@ -182,12 +183,11 @@ describe('electivas', () => {
     // El OCR de la Res. 2386 había dejado la tabla vacía y la electiva figuraba
     // disponible desde el día uno. La tabla del Departamento la resolvió.
     expect(seguridad?.requiereVerificacion).toBeUndefined();
-    expect(seguridad?.correlativas.paraCursar.regularizadas).toEqual([16]);
+    expect(seguridad?.correlativas.paraCursar.regularizadas).toEqual([15, 16]);
 
     expect(derivadaPorSlug('el-seguridad-informatica', {}).habilitacion).toBe('bloqueada');
-    expect(derivadaPorSlug('el-seguridad-informatica', regulares(16)).habilitacion).toBe(
-      'disponible',
-    );
+    const avance = combinar(regulares(15, 16), aprobadas(1, 2, 5, 6, 7, 8, 11));
+    expect(derivadaPorSlug('el-seguridad-informatica', avance).habilitacion).toBe('disponible');
   });
 
   it('Auditoría: el conflicto entre fuentes quedó resuelto a favor de la estructura curricular', () => {
@@ -202,36 +202,32 @@ describe('electivas', () => {
     expect(derivadaPorSlug('el-auditoria', regulares(23)).habilitacion).toBe('disponible');
   });
 
-  it('la que sigue sin carga horaria publicada entra, pero con 0 hs', () => {
-    // Aparece en el catálogo porque existe; no suma horas porque el dato no
-    // está publicado y no lo vamos a inventar.
-    const sinHoras = grafo.porSlug.get('el-prog-distribuidas');
-    expect(sinHoras?.horasTotales).toBe(0);
-    expect(sinHoras?.regimen).toBe('sin-publicar');
-    expect(sinHoras?.requiereVerificacion).toBe(true);
+  it('Programación de Aplicaciones Distribuidas acredita horas sin estimar correlativas', () => {
+    const distribuidas = materiaDe(grafo, 'el-prog-distribuidas');
+    expect(distribuidas.horasSemanales).toBe(4);
+    expect(distribuidas.regimen).toBe('cuatrimestral-2');
+    expect(distribuidas.correlativasSinPublicar).toBe(true);
+    expect(puedeCursar(distribuidas, {}, grafo)).toBe(false);
+    expect(puedeRendirFinal(distribuidas, { 'el-prog-distribuidas': { estado: 'regular' } }, grafo)).toBe(false);
 
-    // Aprobarla no mueve el contador de su nivel.
     const resumen = horasElectivasPorNivel(
       { 'el-prog-distribuidas': { estado: 'aprobada' as const } },
       grafo,
     );
-    expect(resumen.porNivel[4].aprobadas).toBe(0);
+    expect(resumen.porNivel[4].aprobadas).toBe(4);
   });
 
-  it('Gestión de Procesos de Negocio: 64 hs y sin correlativas, confirmado', () => {
-    // La estructura curricular de la Ord. 1877 le da 4 hs semanales y 64 totales,
-    // y deja las dos columnas de correlativas vacías. No es que falte el dato:
-    // la materia no tiene correlativas.
+  it('Gestión de Procesos de Negocio exige las correlativas de la grilla regional', () => {
     const gestion = grafo.porSlug.get('el-gestion-procesos');
 
     expect(gestion?.horasSemanales).toBe(4);
     expect(gestion?.horasTotales).toBe(64);
     expect(gestion?.requiereVerificacion).toBeUndefined();
-    expect(gestion?.correlativas.paraCursar.regularizadas).toEqual([]);
-    expect(gestion?.correlativas.paraCursar.aprobadas).toEqual([]);
+    expect(gestion?.correlativas.paraCursar.regularizadas).toEqual([13, 14, 16]);
+    expect(gestion?.correlativas.paraCursar.aprobadas).toEqual([6, 8]);
 
-    // Sin correlativas, está disponible desde el día uno. Es correcto.
-    expect(derivadaPorSlug('el-gestion-procesos', {}).habilitacion).toBe('disponible');
+    const avance = combinar(regulares(13, 14, 16), aprobadas(6, 8));
+    expect(derivadaPorSlug('el-gestion-procesos', avance).habilitacion).toBe('disponible');
   });
 
   it('Sistemas de Información Geográficos traduce el Plan 2008 y expande la regla', () => {
@@ -240,7 +236,7 @@ describe('electivas', () => {
     // «Gestión de Datos» del Plan 2008 → Bases de Datos (19) del 2023.
     expect(sig?.correlativas.paraCursar.regularizadas).toEqual([19, 23]);
     // «Todas las Materias del 2° Nivel Excepto Física 2» → sin el 10.
-    expect(sig?.correlativas.paraCursar.aprobadas).toEqual([9, 11, 12, 13, 14, 15, 16]);
+    expect(sig?.correlativas.paraCursar.aprobadas).toEqual([4, 9, 13, 14, 15, 16]);
     expect(sig?.correlativas.paraCursar.aprobadas).not.toContain(10);
     // La estructura curricular escribe esta fila como «23-19» y «2° año - Física
     // II», así que las dos lecturas quedaron confirmadas.

@@ -36,7 +36,7 @@ describe('columnas por año', () => {
     const porColumna = layout.columnas.map((c) => c.nodos.length);
 
     // 3° suma el Seminario Integrador y 5° suma la PPS.
-    expect(porColumna).toEqual([8, 8, 8, 7, 7]);
+    expect(porColumna).toEqual([8, 7, 9, 7, 7]);
     expect(nodosDelLayout(layout)).toHaveLength(grafo.materias.length);
   });
 
@@ -65,17 +65,20 @@ describe('columnas por año', () => {
 });
 
 describe('orden dentro de la columna', () => {
-  it('respeta el N° oficial del Anexo I', () => {
+  it('ordena por cuatrimestre y número publicado por la regional', () => {
     const tercero = layout.columnas[2];
-    expect(tercero?.nodos.map((n) => n.materia.id)).toEqual([17, 18, 19, 20, 21, 22, 23, 100]);
+    expect(tercero?.nodos.map(({ materia }) => materia.codigoFRT ?? materia.id)).toEqual([16, 17, 18, 19, 20, 21, 23, 24, 22]);
 
     const quinto = layout.columnas[4];
-    expect(quinto?.nodos.map((n) => n.materia.id)).toEqual([31, 32, 33, 34, 35, 36, 37]);
+    expect(quinto?.nodos.map((n) => n.materia.id)).toEqual([31, 33, 34, 36, 37, 32, 35]);
   });
 
-  it('deja el Seminario Integrador al final de 3° y la PPS al final de 5°', () => {
-    expect(layout.columnas[2]?.nodos.at(-1)?.materia.slug).toBe(slug(100));
-    expect(layout.columnas[4]?.nodos.at(-1)?.materia.slug).toBe(slug(37));
+  it('ubica el Seminario Integrador y la PPS en el tramo inicial de su nivel', () => {
+    for (const [indice, id] of [[2, 100], [4, 37]] as const) {
+      const columna = layout.columnas[indice]!;
+      const nodo = columna.nodos.find(({ materia }) => materia.slug === slug(id));
+      expect(nodo?.y).toBeLessThan(columna.separadores[0]!.y);
+    }
   });
 
   it('apila las tarjetas dejando aire, sin solaparse', () => {
@@ -109,9 +112,8 @@ describe('cuatrimestres', () => {
     expect(grupoCuatrimestre('cuatrimestral-2')).toBe(2);
   });
 
-  it('no dibuja separadores: en el Plan 2023 todas las obligatorias son anuales', () => {
-    expect(grafo.materias.every((m) => m.regimen === 'anual')).toBe(true);
-    expect(layout.columnas.flatMap((c) => c.separadores)).toEqual([]);
+  it('dibuja un separador en cada nivel con materias del segundo cuatrimestre', () => {
+    expect(layout.columnas.map((c) => c.separadores.length)).toEqual([0, 0, 1, 1, 1]);
   });
 
   it('pero los dibuja si el nivel mezcla cuatrimestres', () => {

@@ -18,8 +18,9 @@
  *                                (21 registros). Publicada por el Departamento; confirma
  *                                y corrige lo que el OCR de las resoluciones dejó ilegible.
  *
- *  ⚠️ Los `id` numéricos (1–36) son los N° oficiales del Anexo I de la Ord. 1878.
- *     TODA correlativa se expresa con esos números. No los renumeres.
+ *  La grilla regional publicada en septiembre de 2026 define nivel, dictado
+ *  y correlativas de Ingeniería. Los IDs y slugs del Anexo I se conservan
+ *  para resolver correlativas y abrir respaldos existentes.
  * ============================================================================
  */
 
@@ -47,11 +48,7 @@ export type Regimen =
   | 'cuatrimestral-1'
   | 'cuatrimestral-2'
   | 'cuatrimestral-1y2'
-  /**
-   * El Departamento la lista en el catálogo pero deja vacía la columna
-   * "CARGA HORARIA Y DICTADO". No es lo mismo que no saberlo: la materia existe,
-   * el dato de dictado no está publicado.
-   */
+  /** El catálogo confirma la materia, pero no especifica su período de dictado. */
   | 'sin-publicar';
 
 export type Bloque =
@@ -76,6 +73,8 @@ export interface Correlativas {
 
 export interface Materia {
   id: number;
+  /** Código regional cuando difiere del identificador histórico de la Ord. 1878. */
+  codigoFRT?: number;
   /** Código estable para URLs y localStorage. Ej: 'isi-19' o 'el-uxpd'. */
   slug: string;
   nombre: string;
@@ -94,6 +93,10 @@ export interface Materia {
   correlativas: Correlativas;
   /** Reglas que no se pueden expresar como lista de IDs. */
   reglaEspecial?: string;
+  /** El plan publica la materia, pero omite sus requisitos. */
+  correlativasSinPublicar?: boolean;
+  /** Figura en la ampliación departamental del catálogo. */
+  catalogoComplementario?: boolean;
   /** Marcá con true los datos que todavía no verificaste contra el PDF. */
   requiereVerificacion?: boolean;
   notas?: string;
@@ -112,7 +115,7 @@ export interface PlanDeEstudios {
     /** IDs de materias del plan requeridas + materias exclusivas del título. */
     materias: number[];
   };
-  /** Horas de electivas exigidas por nivel (Ord. 1877). */
+  /** Horas semanales de electivas cuatrimestrales exigidas por nivel en FRT. */
   requisitoElectivas: { nivel3: number; nivel4: number; nivel5: number; total: number };
   materias: Materia[];
   electivas: Materia[];
@@ -142,60 +145,60 @@ const corr = (cursadas: number[] = [], aprobadas: number[] = []): Correlativas =
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MATERIAS OBLIGATORIAS — ISI Plan 2023
-// Correlativas: Ord. 1878 Anexo I · Carga horaria: Ord. 1877 estructura curricular
+// Plan local FRT 2023 (septiembre 2026). Horas reloj totales: estructura curricular.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const MATERIAS: Materia[] = [
-  // ── NIVEL I ───────────────────────────────────────────────────────────────
+  // Nivel I
   { id: 1,  slug: 'isi-01', nombre: 'Análisis Matemático I',                nivel: 1, regimen: 'anual', horasSemanales: 5, horasTotales: 120, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
   { id: 2,  slug: 'isi-02', nombre: 'Álgebra y Geometría Analítica',        nivel: 1, regimen: 'anual', horasSemanales: 5, horasTotales: 120, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
   { id: 3,  slug: 'isi-03', nombre: 'Física I',                             nivel: 1, regimen: 'anual', horasSemanales: 5, horasTotales: 120, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
-  { id: 4,  slug: 'isi-04', nombre: 'Inglés I',                             nivel: 1, regimen: 'anual', horasSemanales: 2, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
+  { id: 11, codigoFRT: 4, slug: 'isi-11', nombre: 'Ingeniería y Sociedad',                nivel: 1, regimen: 'anual', horasSemanales: 2, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
   { id: 5,  slug: 'isi-05', nombre: 'Lógica y Estructuras Discretas',       nivel: 1, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
   { id: 6,  slug: 'isi-06', nombre: 'Algoritmos y Estructuras de Datos',    nivel: 1, regimen: 'anual', horasSemanales: 5, horasTotales: 120, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
   { id: 7,  slug: 'isi-07', nombre: 'Arquitectura de Computadoras',         nivel: 1, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
-  { id: 8,  slug: 'isi-08', nombre: 'Sistemas y Procesos de Negocio',       nivel: 1, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
+  { id: 8,  slug: 'isi-08', nombre: 'Sistemas y Procesos de Negocios',       nivel: 1, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Tecnologías Básicas',   tipo: 'integradora', integradora: true, cuentaParaAnalista: true, correlativas: sin },
 
-  // ── NIVEL II ──────────────────────────────────────────────────────────────
+  // Nivel II
   { id: 9,  slug: 'isi-09', nombre: 'Análisis Matemático II',               nivel: 2, regimen: 'anual', horasSemanales: 5, horasTotales: 120, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([1, 2]) },
   { id: 10, slug: 'isi-10', nombre: 'Física II',                            nivel: 2, regimen: 'anual', horasSemanales: 5, horasTotales: 120, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([1, 3]) },
-  { id: 11, slug: 'isi-11', nombre: 'Ingeniería y Sociedad',                nivel: 2, regimen: 'anual', horasSemanales: 2, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
-  { id: 12, slug: 'isi-12', nombre: 'Inglés II',                            nivel: 2, regimen: 'anual', horasSemanales: 2, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([4]) },
-  { id: 13, slug: 'isi-13', nombre: 'Sintaxis y Semántica de los Lenguajes',nivel: 2, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([5, 6]) },
-  { id: 14, slug: 'isi-14', nombre: 'Paradigmas de Programación',           nivel: 2, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([5, 6]) },
-  { id: 15, slug: 'isi-15', nombre: 'Sistemas Operativos',                  nivel: 2, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([7]) },
-  { id: 16, slug: 'isi-16', nombre: 'Análisis de Sistemas de Información',  nivel: 2, regimen: 'anual', horasSemanales: 6, horasTotales: 144, bloque: 'Tecnologías Aplicadas', tipo: 'integradora', integradora: true, cuentaParaAnalista: true, correlativas: corr([6, 8]) },
+  { id: 4,  codigoFRT: 11, slug: 'isi-04', nombre: 'Inglés I',                             nivel: 2, regimen: 'anual', horasSemanales: 2, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: sin },
+  { id: 13, codigoFRT: 12, slug: 'isi-13', nombre: 'Sintaxis y Semántica de los Lenguajes',nivel: 2, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([5, 6]) },
+  { id: 14, codigoFRT: 13, slug: 'isi-14', nombre: 'Paradigmas de Programación',           nivel: 2, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([5, 6]) },
+  { id: 15, codigoFRT: 14, slug: 'isi-15', nombre: 'Sistemas Operativos',                  nivel: 2, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([7]) },
+  { id: 16, codigoFRT: 15, slug: 'isi-16', nombre: 'Análisis de Sistemas de Información',  nivel: 2, regimen: 'anual', horasSemanales: 6, horasTotales: 144, bloque: 'Tecnologías Aplicadas', tipo: 'integradora', integradora: true, cuentaParaAnalista: true, correlativas: corr([6, 8]) },
 
-  // ── NIVEL III ─────────────────────────────────────────────────────────────
-  { id: 17, slug: 'isi-17', nombre: 'Probabilidad y Estadística',           nivel: 3, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([1, 2]) },
-  { id: 18, slug: 'isi-18', nombre: 'Economía',                             nivel: 3, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([], [1, 2]) },
-  { id: 19, slug: 'isi-19', nombre: 'Bases de Datos',                       nivel: 3, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([13, 16], [5, 6]) },
+  // Nivel III
+  { id: 12, codigoFRT: 16, slug: 'isi-12', nombre: 'Inglés II',                            nivel: 3, regimen: 'anual', horasSemanales: 2, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([4]) },
+  { id: 17, slug: 'isi-17', nombre: 'Probabilidad y Estadística',           nivel: 3, regimen: 'cuatrimestral-1', horasSemanales: 6, horasTotales:  72, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([1, 2]) },
+  { id: 18, slug: 'isi-18', nombre: 'Economía',                             nivel: 3, regimen: 'cuatrimestral-1', horasSemanales: 6, horasTotales:  72, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([], [1, 2]) },
+  { id: 19, slug: 'isi-19', nombre: 'Bases de Datos',                       nivel: 3, regimen: 'cuatrimestral-1', horasSemanales: 8, horasTotales:  96, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([13, 16], [5, 6]) },
   { id: 20, slug: 'isi-20', nombre: 'Desarrollo de Software',               nivel: 3, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([14, 16], [5, 6]) },
   { id: 21, slug: 'isi-21', nombre: 'Comunicación de Datos',                nivel: 3, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([], [3, 7]) },
-  { id: 22, slug: 'isi-22', nombre: 'Análisis Numérico',                    nivel: 3, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([9], [1, 2]) },
+  { id: 22, slug: 'isi-22', nombre: 'Análisis Numérico',                    nivel: 3, regimen: 'cuatrimestral-2', horasSemanales: 6, horasTotales:  72, bloque: 'Ciencias Básicas',      tipo: 'obligatoria', cuentaParaAnalista: true, correlativas: corr([9], [1, 2]) },
   { id: 23, slug: 'isi-23', nombre: 'Diseño de Sistemas de Información',    nivel: 3, regimen: 'anual', horasSemanales: 6, horasTotales: 144, bloque: 'Tecnologías Aplicadas', tipo: 'integradora', integradora: true, cuentaParaAnalista: true, correlativas: corr([14, 16], [4, 6, 8]) },
 
-  // ── NIVEL IV ──────────────────────────────────────────────────────────────
-  { id: 24, slug: 'isi-24', nombre: 'Legislación',                          nivel: 4, regimen: 'anual', horasSemanales: 2, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', correlativas: corr([11]) },
-  { id: 25, slug: 'isi-25', nombre: 'Ingeniería y Calidad de Software',     nivel: 4, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([19, 20, 23], [13, 14]) },
-  { id: 26, slug: 'isi-26', nombre: 'Redes de Datos',                       nivel: 4, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([15, 21]) },
-  { id: 27, slug: 'isi-27', nombre: 'Investigación Operativa',              nivel: 4, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', correlativas: corr([17, 22]) },
-  { id: 28, slug: 'isi-28', nombre: 'Simulación',                           nivel: 4, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([17], [9]) },
-  { id: 29, slug: 'isi-29', nombre: 'Tecnologías para la Automatización',   nivel: 4, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([10, 22], [9]) },
+  // Nivel IV
+  { id: 24, slug: 'isi-24', nombre: 'Legislación',                          nivel: 4, regimen: 'cuatrimestral-1', horasSemanales: 4, horasTotales:  48, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', correlativas: corr([11]) },
+  { id: 25, slug: 'isi-25', nombre: 'Ingeniería y Calidad de Software',     nivel: 4, regimen: 'cuatrimestral-2', horasSemanales: 6, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([19, 20, 23], [13, 14]) },
+  { id: 26, slug: 'isi-26', nombre: 'Redes de Datos',                       nivel: 4, regimen: 'cuatrimestral-2', horasSemanales: 8, horasTotales:  96, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([15, 21]) },
+  { id: 27, slug: 'isi-27', nombre: 'Investigación Operativa',              nivel: 4, regimen: 'cuatrimestral-1', horasSemanales: 8, horasTotales:  96, bloque: 'Tecnologías Básicas',   tipo: 'obligatoria', correlativas: corr([17, 22]) },
+  { id: 28, slug: 'isi-28', nombre: 'Simulación',                           nivel: 4, regimen: 'cuatrimestral-1', horasSemanales: 6, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([17], [9]) },
+  { id: 29, slug: 'isi-29', nombre: 'Tecnologías para la Automatización',   nivel: 4, regimen: 'cuatrimestral-2', horasSemanales: 6, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([10, 22], [9]) },
   { id: 30, slug: 'isi-30', nombre: 'Administración de Sistemas de Información', nivel: 4, regimen: 'anual', horasSemanales: 6, horasTotales: 144, bloque: 'Tecnologías Aplicadas', tipo: 'integradora', integradora: true, correlativas: corr([18, 23], [16]) },
 
-  // ── NIVEL V ───────────────────────────────────────────────────────────────
-  { id: 31, slug: 'isi-31', nombre: 'Inteligencia Artificial',              nivel: 5, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([28], [17, 22]) },
-  { id: 32, slug: 'isi-32', nombre: 'Ciencia de Datos',                     nivel: 5, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([28], [17, 19]) },
+  // Nivel V
+  { id: 31, slug: 'isi-31', nombre: 'Inteligencia Artificial',              nivel: 5, regimen: 'cuatrimestral-1', horasSemanales: 6, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([28], [17, 22]) },
+  { id: 32, slug: 'isi-32', nombre: 'Ciencia de Datos',                     nivel: 5, regimen: 'cuatrimestral-2', horasSemanales: 6, horasTotales:  72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([28], [17, 19]) },
   { id: 33, slug: 'isi-33', nombre: 'Sistemas de Gestión',                  nivel: 5, regimen: 'anual', horasSemanales: 4, horasTotales:  96, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([18, 27], [23]) },
-  { id: 34, slug: 'isi-34', nombre: 'Gestión Gerencial',                    nivel: 5, regimen: 'anual', horasSemanales: 3, horasTotales:  72, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', correlativas: corr([24, 30], [18]) },
-  { id: 35, slug: 'isi-35', nombre: 'Seguridad en los Sistemas de Información', nivel: 5, regimen: 'anual', horasSemanales: 3, horasTotales: 72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([26, 30], [20, 21]) },
+  { id: 34, slug: 'isi-34', nombre: 'Gestión Gerencial',                    nivel: 5, regimen: 'cuatrimestral-1', horasSemanales: 6, horasTotales:  72, bloque: 'Ciencias y Tecnologías Complementarias', tipo: 'obligatoria', correlativas: corr([24, 30], [18]) },
+  { id: 35, slug: 'isi-35', nombre: 'Seguridad en los Sistemas de Información', nivel: 5, regimen: 'cuatrimestral-2', horasSemanales: 6, horasTotales: 72, bloque: 'Tecnologías Aplicadas', tipo: 'obligatoria', correlativas: corr([26, 30], [20, 21]) },
   {
     id: 36, slug: 'isi-36', nombre: 'Proyecto Final', nivel: 5, regimen: 'anual',
     horasSemanales: 6, horasTotales: 144, bloque: 'Tecnologías Aplicadas',
     tipo: 'integradora', integradora: true,
     correlativas: {
-      paraCursar: { regularizadas: [25, 26, 30], aprobadas: [12, 20, 23] },
+      paraCursar: { regularizadas: [25, 26, 30], aprobadas: [13, 20, 23] },
       // Regla textual del Anexo I: "Es condición para rendir Proyecto Final,
       // aprobar todas las asignaturas previas del Plan de Estudios."
       paraRendir: { aprobadas: Array.from({ length: 35 }, (_, i) => i + 1) },
@@ -210,7 +213,7 @@ export const MATERIAS: Materia[] = [
     tipo: 'practica',
     correlativas: {
       // Mismos requisitos que la inscripción a Proyecto Final (Anexo I, Ord. 1878).
-      paraCursar: { regularizadas: [25, 26, 30], aprobadas: [12, 20, 23] },
+      paraCursar: { regularizadas: [25, 26, 30], aprobadas: [13, 20, 23] },
       paraRendir: { aprobadas: [] },
     },
     reglaEspecial: 'MISMOS_REQUISITOS_QUE_INSCRIPCION_A_PROYECTO_FINAL',
@@ -226,8 +229,8 @@ export const MATERIAS: Materia[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const SEMINARIO_INTEGRADOR: Materia = {
-  id: 100, slug: 'ad-seminario', nombre: 'Seminario Integrador',
-  nivel: 3, regimen: 'anual', horasSemanales: 4, horasTotales: 96,
+  id: 100, codigoFRT: 24, slug: 'ad-seminario', nombre: 'Seminario Integrador',
+  nivel: 3, regimen: 'cuatrimestral-1', horasSemanales: 8, horasTotales: 96,
   bloque: 'Tecnologías Aplicadas', tipo: 'integradora', integradora: true,
   cuentaParaAnalista: true,
   correlativas: {
@@ -239,24 +242,15 @@ export const SEMINARIO_INTEGRADOR: Materia = {
   },
   reglaEspecial: 'TODAS_LAS_1_A_23_APROBADAS_PARA_RENDIR',
   notas: 'Materia exclusiva del título intermedio. No forma parte de las 36 de ISI.',
-  requiereVerificacion: true, // carga horaria no figura en la Ord. 1911: verificar en FRT
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ELECTIVAS FRT — Res. CD N° 2386/2025 (+ 1082/2026)
 // Habilitadas para el período 2026–2029, Planes 2008 y 2023.
 //
-// Las correlativas se transcribieron desde PDFs escaneados vía OCR y después se
-// contrastaron contra la tabla «Correlativas Plan 2023 - Electivas» que publica
-// el Departamento en su página de Diseño Curricular. Donde las dos fuentes
-// coinciden, el dato está confirmado; donde el OCR había quedado ilegible, manda
-// la tabla del Departamento y se sacó el `requiereVerificacion`.
-//
-// ⚠️ Esa tabla **no publica la columna "para rendir"**: solo Regular/Aprobada
-//    para cursar. Para las filas confirmadas aplicamos la misma interpretación
-//    que la Ord. 1878 le da a las obligatorias (ver `corr()`): para rendir el
-//    final hay que tener aprobadas todas las correlativas de cursada. Las filas
-//    que todavía no se confirmaron conservan lo que dijo el OCR.
+// El PDF regional de septiembre de 2026 define el cupo por nivel, dictado,
+// carga semanal y las correlativas de 3°. Para el resto, el listado del
+// Departamento y las resoluciones complementan los requisitos publicados.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const el = (
@@ -280,10 +274,10 @@ export const ELECTIVAS: Materia[] = [
      'Gestión Ingenieril', 'Tecnologías Aplicadas', [8, 16], [], [8, 16]),
 
   el('el-seguridad-informatica', 'Seguridad Informática', 3, 'cuatrimestral-1y2', 4, 64,
-     'Sistemas de Información', 'Tecnologías Aplicadas', [16], [], [16],
-     { notas: 'El OCR de la Res. 2386 dejó la tabla ilegible; la del Departamento confirma Análisis de SI regularizada.' }),
+     'Sistemas de Información', 'Tecnologías Aplicadas', [15, 16], [1, 2, 5, 6, 7, 8, 11],
+     [1, 2, 5, 6, 7, 8, 11, 15, 16]),
 
-  el('el-ux-ui', 'Fundamentos del Diseño de UX/UI', 3, 'cuatrimestral-2', 4, 64,
+  el('el-ux-ui', 'Fundamentos del Diseño UX/UI', 3, 'cuatrimestral-2', 4, 64,
      'Sistemas de Información', 'Tecnologías Aplicadas', [16], [], [16]),
 
   el('el-ing-datos-fundamentos', 'Fundamentos de Ingeniería de Datos', 4, 'cuatrimestral-2', 4, 64,
@@ -293,7 +287,7 @@ export const ELECTIVAS: Materia[] = [
   el('el-cloud', 'Computación en la Nube', 4, 'cuatrimestral-2', 4, 64,
      'Computación y Comunicación de Datos', 'Tecnologías Aplicadas', [15, 23, 19], [], [15, 23, 19]),
 
-  el('el-sgc', 'Sistemas de Gestión de la Calidad', 4, 'cuatrimestral-2', 6, 96,
+  el('el-sgc', 'Sistemas de Gestión de la Calidad', 4, 'cuatrimestral-2', 4, 64,
      'Sistemas de Información', 'Ciencias y Tecnologías Complementarias', [16, 23], [], [16, 23],
      { notas: 'Cursada confirmada por la tabla del Departamento: Análisis y Diseño de SI regularizadas.' }),
 
@@ -305,7 +299,7 @@ export const ELECTIVAS: Materia[] = [
      'Gestión Ingenieril', 'Tecnologías Aplicadas', [23], [], [23],
      { notas: 'Conflicto resuelto: el OCR de la Res. 2386 le ponía 8 y 16 aprobadas, pero la estructura curricular de la Ord. 1877 y la tabla del Departamento coinciden en que la columna de aprobadas va vacía. Solo pide Diseño de SI (23) regularizada.' }),
 
-  el('el-innovacion', 'Innovación y Gestión de la Tecnología', 5, 'cuatrimestral-1', 6, 96,
+  el('el-innovacion', 'Innovación y Gestión de la Tecnología', 5, 'cuatrimestral-1', 4, 64,
      'Gestión Ingenieril', 'Ciencias y Tecnologías Complementarias', [30], [], [30]),
 
   el('el-agilidad', 'Agilidad y Gestión de Productos Digitales', 5, 'cuatrimestral-1', 4, 64,
@@ -318,40 +312,36 @@ export const ELECTIVAS: Materia[] = [
   el('el-virtualizacion', 'Virtualización: Consolidación de Servidores', 5, 'cuatrimestral-1', 4, 64,
      'Computación y Comunicación de Datos', 'Tecnologías Aplicadas', [26], [], [26]),
 
-  el('el-capital-humano', 'Capital Humano y Gestión del Conocimiento', 5, 'cuatrimestral-2', 4, 64,
+  el('el-capital-humano', 'Capital Humano y Gestión del Conocimiento', 5, 'cuatrimestral-1', 4, 64,
      'Gestión Ingenieril', 'Ciencias y Tecnologías Complementarias', [30], [], [30]),
 
-  el('el-redes-wan', 'Nuevas Tecnologías de Redes WAN', 5, 'cuatrimestral-1y2', 4, 64,
+  el('el-redes-wan', 'Nuevas Tecnologías de Redes WAN', 5, 'cuatrimestral-2', 4, 64,
      'Computación y Comunicación de Datos', 'Tecnologías Aplicadas', [21, 26], [], [21, 26]),
 
   // ── Res. 1082/2026 (amplía la 2386) ───────────────────────────────────────
-  el('el-intro-analisis-datos', 'Introducción al Análisis de Datos', 5, 'cuatrimestral-1', 6, 96,
+  el('el-intro-analisis-datos', 'Introducción al Análisis de Datos', 5, 'sin-publicar', 6, 96,
      'Sistemas de Información', 'Tecnologías Aplicadas', [23, 22], [17, 19, 14], [14, 17, 19, 22, 23],
-     { notas: 'La tabla del Departamento suma Análisis Numérico (22) regularizada y Bases de Datos (19) aprobada. El cuatrimestre no figura: dice solo "6 Horas".' }),
+     { catalogoComplementario: true, notas: 'El Departamento publica la carga semanal y las correlativas. El cuatrimestre está por confirmar.' }),
 
-  el('el-ingenieria-datos', 'Ingeniería de Datos', 5, 'cuatrimestral-1', 4, 64,
+  el('el-ingenieria-datos', 'Ingeniería de Datos', 5, 'sin-publicar', 4, 64,
      'Computación y Comunicación de Datos', 'Tecnologías Aplicadas', [26, 30], [23], [23, 26, 30],
-     { notas: 'La tabla del Departamento ubica Diseño de SI (23) en la columna de aprobadas para cursar. El cuatrimestre no figura: dice solo "4 Horas".' }),
+     { catalogoComplementario: true, notas: 'El Departamento publica la carga semanal y las correlativas. El cuatrimestre está por confirmar.' }),
 
   // ── Tabla del Departamento (Diseño Curricular) ────────────────────────────
-  // Las 5 que no figuran en las Res. 2386/2025 ni 1082/2026 pero sí en el
-  // listado oficial del Departamento, que trae 21 electivas. Ese listado no
-  // publica área de conocimiento ni bloque: quedan sin completar antes que
-  // inventarlos.
+  // Materias cuya área no está especificada en el catálogo.
   {
     id: 0, slug: 'el-gestion-procesos', nombre: 'Gestión de Procesos de Negocio',
     nivel: 3, regimen: 'cuatrimestral-1', horasSemanales: 4, horasTotales: 64,
     tipo: 'electiva',
-    correlativas: { paraCursar: { regularizadas: [], aprobadas: [] }, paraRendir: { aprobadas: [] } },
-    notas: 'La estructura curricular de la Ord. 1877 confirma 4 hs semanales y 64 totales, y deja las dos columnas de correlativas vacías: no tiene. El cuatrimestre de dictado no figura en esa tabla.',
+    correlativas: corr([13, 14, 16], [6, 8]),
   },
   {
     id: 0, slug: 'el-prog-distribuidas', nombre: 'Programación de Aplicaciones Distribuidas',
-    nivel: 4, regimen: 'sin-publicar', horasSemanales: 0, horasTotales: 0,
+    nivel: 4, regimen: 'cuatrimestral-2', horasSemanales: 4, horasTotales: 64,
     tipo: 'electiva',
     correlativas: { paraCursar: { regularizadas: [], aprobadas: [] }, paraRendir: { aprobadas: [] } },
-    requiereVerificacion: true,
-    notas: 'Aparece en el listado del Departamento sin correlativas ni carga horaria, y NO figura en la estructura curricular de la Ord. 1877, que sí lista las otras 18. Con 0 hs no suma al requisito de 96/144/240: confirmá en Departamento si sigue vigente antes de contarla.',
+    correlativasSinPublicar: true,
+    notas: 'El plan confirma el dictado y las horas. El Departamento todavía no detalla las correlativas.',
   },
   {
     id: 0, slug: 'el-sig', nombre: 'Sistemas de Información Geográficos',
@@ -362,13 +352,13 @@ export const ELECTIVAS: Materia[] = [
       // Plan 2008; la equivalente del 2023 es Bases de Datos (19).
       paraCursar: {
         regularizadas: [19, 23],
-        // «Todas las Materias del 2° Nivel Excepto Física 2» → 9-11-12-13-14-15-16.
-        aprobadas: [9, 11, 12, 13, 14, 15, 16],
+        // Todas las de 2.º nivel menos Física II, según el plan regional.
+        aprobadas: [4, 9, 13, 14, 15, 16],
       },
-      paraRendir: { aprobadas: [9, 11, 12, 13, 14, 15, 16, 19, 23] },
+      paraRendir: { aprobadas: [4, 9, 13, 14, 15, 16, 19, 23] },
     },
     reglaEspecial: 'TODAS_LAS_DE_NIVEL_2_EXCEPTO_FISICA_II_APROBADAS_PARA_CURSAR',
-    notas: 'Las dos interpretaciones quedaron confirmadas por la estructura curricular de la Ord. 1877, que escribe esta fila como «23-19» y «2° año - Física II»: el «Gestión de Datos» del listado viejo es Bases de Datos (19), y la regla se expande a 9-11-12-13-14-15-16.',
+    notas: 'Se usa la distribución de niveles del plan regional y la equivalencia entre Gestión de Datos y Bases de Datos.',
   },
   {
     id: 0, slug: 'el-heuristicas', nombre: 'Heurísticas y Auto Machine Learning',
@@ -382,7 +372,7 @@ export const ELECTIVAS: Materia[] = [
   },
   {
     id: 0, slug: 'el-testing', nombre: 'Testing Automatizado de Software',
-    nivel: 5, regimen: 'cuatrimestral-2', horasSemanales: 4, horasTotales: 64,
+    nivel: 5, regimen: 'cuatrimestral-1', horasSemanales: 4, horasTotales: 64,
     tipo: 'electiva',
     correlativas: {
       paraCursar: { regularizadas: [19, 20, 23], aprobadas: [] },
@@ -408,7 +398,7 @@ export const PLAN: PlanDeEstudios = {
     ordenanza: 'Ord. CS N° 1910/2022 · Correlatividades: Ord. CS N° 1911/2022',
     materias: [...Array.from({ length: 23 }, (_, i) => i + 1), 100],
   },
-  requisitoElectivas: { nivel3: 96, nivel4: 144, nivel5: 240, total: 480 },
+  requisitoElectivas: { nivel3: 4, nivel4: 6, nivel5: 10, total: 20 },
   materias: [...MATERIAS, SEMINARIO_INTEGRADOR],
   electivas: ELECTIVAS,
 };

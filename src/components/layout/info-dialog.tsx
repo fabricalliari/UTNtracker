@@ -86,19 +86,11 @@ export function InfoDialog({ abierto, alCerrar }: { abierto: boolean; alCerrar: 
             <dt className="text-zinc-500 dark:text-zinc-400">36 obligatorias</dt>
             <dd className="text-right tabular-nums">{horasObligatorias} hs</dd>
             <dt className="text-zinc-500 dark:text-zinc-400">Electivas</dt>
-            <dd className="text-right tabular-nums">{PLAN.requisitoElectivas.total} hs</dd>
+            <dd className="text-right tabular-nums">{PLAN.requisitoElectivas.total} h semanales</dd>
             <dt className="text-zinc-500 dark:text-zinc-400">Práctica Profesional</dt>
             <dd className="text-right tabular-nums">200 hs</dd>
-            <dt className="border-t pt-1 font-medium" style={{ borderColor: 'var(--border)' }}>
-              Total
-            </dt>
-            <dd
-              className="border-t pt-1 text-right font-medium tabular-nums"
-              style={{ borderColor: 'var(--border)' }}
-            >
-              {horasObligatorias + PLAN.requisitoElectivas.total + 200} hs
-            </dd>
           </dl>
+          <a className="mt-2 inline-block text-xs text-primary underline" href="https://frt.utn.edu.ar/ingenieria-en-sistemas-de-informacion/" target="_blank" rel="noreferrer">Plan publicado por UTN Tucumán</a>
         </section>
 
         <section>

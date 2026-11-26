@@ -171,7 +171,7 @@ export function Rail() {
               className={cx(
                 'grid size-10 place-items-center rounded-lg transition',
                 activo === true
-                  ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
+                  ? 'bg-primary/15 text-primary'
                   : 'text-zinc-500 dark:text-zinc-400',
                 fase === undefined
                   ? 'hover:bg-black/5 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-zinc-100'

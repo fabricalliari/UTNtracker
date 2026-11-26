@@ -34,7 +34,7 @@ export function ColumnasAnio({ layout }: { layout: Layout }) {
                 height: ALTO_ETIQUETA_ANIO,
               }}
             >
-              <span className="grid size-6 place-items-center rounded-md bg-orange-500/15 text-[11px] font-semibold text-orange-600 dark:text-orange-400">
+              <span className="grid size-6 place-items-center rounded-md bg-primary/15 text-[11px] font-semibold text-primary">
                 {columna.nivel}
               </span>
               <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300">

@@ -194,20 +194,20 @@ regla('requisito-electivas', () => {
   if (suma !== r.total) {
     error('requisito-electivas', `${r.nivel3}+${r.nivel4}+${r.nivel5} = ${suma} ≠ total ${r.total}`);
   }
-  if (r.total !== 480) {
-    error('requisito-electivas', `el total de electivas es ${r.total} hs y debería ser 480 (Ord. 1877)`);
+  if (r.nivel3 !== 4 || r.nivel4 !== 6 || r.nivel5 !== 10) {
+    error('requisito-electivas', 'el plan FRT exige 4, 6 y 10 horas semanales por nivel');
   }
 
   // La oferta de FRT tiene que poder cubrir el requisito de cada nivel.
   for (const nivel of [3, 4, 5] as const) {
     const ofertadas = grafo.electivas
       .filter((e) => e.nivel === nivel)
-      .reduce((acc, e) => acc + e.horasTotales, 0);
+      .reduce((acc, e) => acc + e.horasSemanales, 0);
     const requeridas = nivel === 3 ? r.nivel3 : nivel === 4 ? r.nivel4 : r.nivel5;
     if (ofertadas < requeridas) {
       error(
         'requisito-electivas',
-        `nivel ${nivel}: la oferta suma ${ofertadas} hs y el plan exige ${requeridas} hs`,
+        `nivel ${nivel}: la oferta suma ${ofertadas} h/sem y el plan exige ${requeridas} h/sem`,
       );
     }
   }
@@ -222,7 +222,7 @@ regla('smoke-disponibles-iniciales', () => {
     error(
       'smoke-disponibles-iniciales',
       `con todo pendiente hay ${disponibles.length} materias disponibles y deberían ser 9 ` +
-        `(las 8 de nivel 1 + Ingeniería y Sociedad):\n      ${disponibles.join('\n      ')}`,
+        `(las 8 de nivel 1 + Inglés I):\n      ${disponibles.join('\n      ')}`,
     );
   }
 });
@@ -250,12 +250,13 @@ regla('rendir-incluye-cursar', () => {
 regla('horas-vs-regimen', () => {
   for (const m of grafo.todas) {
     if (m.horasSemanales === 0) continue; // la PPS se mide en horas totales
-    const semanas = m.regimen === 'anual' ? 24 : 16;
-    const esperadas = m.horasSemanales * semanas;
+    if (m.regimen === 'sin-publicar') continue;
+    const horasPorHoraSemanal = m.regimen === 'anual' ? 24 : m.tipo === 'electiva' ? 16 : 12;
+    const esperadas = m.horasSemanales * horasPorHoraSemanal;
     if (m.horasTotales !== esperadas) {
       aviso(
         'horas-vs-regimen',
-        `${ref(m)}: ${m.horasSemanales} hs/sem × ${semanas} sem (${m.regimen}) = ${esperadas} hs, pero el dataset dice ${m.horasTotales} hs`,
+        `${ref(m)}: la carga semanal de ${m.horasSemanales} h/sem en régimen ${m.regimen} implica ${esperadas} h totales, el catálogo indica ${m.horasTotales} h`,
       );
     }
   }
@@ -263,10 +264,10 @@ regla('horas-vs-regimen', () => {
 
 regla('electivas-sin-carga-horaria', () => {
   for (const e of grafo.electivas) {
-    if (e.horasTotales > 0) continue;
+    if (e.horasSemanales > 0) continue;
     aviso(
       'electivas-sin-carga-horaria',
-      `${ref(e)}: el catálogo del Departamento no publica su carga horaria, así que no suma al requisito de ${grafo.plan.requisitoElectivas.total} hs`,
+      `${ref(e)}: el catálogo no publica su carga semanal, así que no suma al requisito de ${grafo.plan.requisitoElectivas.total} h/sem`,
     );
   }
 });
@@ -368,11 +369,8 @@ for (const nivel of [1, 2, 3, 4, 5] as const) {
 }
 console.log(`  ${'─'.repeat(40)}`);
 console.log(`  Obligatorias ................ ${String(horasObligatorias).padStart(4)} hs`);
-console.log(`  Electivas ................... ${String(PLAN.requisitoElectivas.total).padStart(4)} hs`);
+console.log(`  Electivas ................... ${String(PLAN.requisitoElectivas.total).padStart(4)} h/sem`);
 console.log(`  PPS ......................... ${String(horasPps).padStart(4)} hs`);
-console.log(
-  `  TOTAL ....................... ${String(horasObligatorias + PLAN.requisitoElectivas.total + horasPps).padStart(4)} hs`,
-);
 
 console.log('');
 console.log(`REGLAS (${reglasCorridas.length})`);

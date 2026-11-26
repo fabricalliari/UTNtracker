@@ -16,7 +16,7 @@ const BOTON =
 
 export function Controles() {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
-  const { tema, alternar } = useTema();
+  const { tema, alternar, integrado } = useTema();
 
   return (
     <div
@@ -37,15 +37,14 @@ export function Controles() {
       >
         <Maximize className="size-4" />
       </button>
-      <span className="mx-1.5 h-px" style={{ background: 'var(--border)' }} />
-      <button
-        type="button"
-        className={BOTON}
-        onClick={alternar}
-        title={tema === 'oscuro' ? 'Tema claro' : 'Tema oscuro'}
-      >
-        {tema === 'oscuro' ? <Sun className="size-4" /> : <Moon className="size-4" />}
-      </button>
+      {!integrado && (
+        <>
+          <span className="mx-1.5 h-px" style={{ background: 'var(--border)' }} />
+          <button type="button" className={BOTON} onClick={alternar} title={tema === 'oscuro' ? 'Tema claro' : 'Tema oscuro'}>
+            {tema === 'oscuro' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </button>
+        </>
+      )}
     </div>
   );
 }

@@ -29,10 +29,10 @@ export function Isotipo({ className }: { className?: string }) {
 export function Imagotipo({ conBajada = false }: { conBajada?: boolean }) {
   return (
     <span className="flex items-center gap-2">
-      <Isotipo className="size-6 shrink-0 text-orange-500" />
+      <Isotipo className="size-6 shrink-0 text-primary" />
       <span className="flex flex-col leading-none">
         <span className="text-[15px] font-semibold tracking-tight">
-          UTracker<span className="text-orange-500">N</span>
+          UTracker<span className="text-primary">N</span>
         </span>
         {conBajada && (
           <span className="mt-0.5 text-[9px] tracking-[0.18em] text-zinc-500 uppercase dark:text-zinc-400">

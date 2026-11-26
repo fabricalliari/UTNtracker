@@ -26,7 +26,7 @@ export function contextoDe(slug: string, resaltado: Resaltado | null): ContextoS
  * Las electivas comparten `id: 0`, así que muestran el nivel: `3°`.
  */
 export function numeroVisible(materia: Materia): string {
-  return materia.tipo === 'electiva' ? `${materia.nivel}°` : String(materia.id);
+  return materia.tipo === 'electiva' ? `${materia.nivel}°` : String(materia.codigoFRT ?? materia.id);
 }
 
 /**

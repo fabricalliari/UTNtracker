@@ -101,7 +101,7 @@ export function DialogoFinales() {
       >
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            <CalendarClock className="size-4 text-orange-500" />
+            <CalendarClock className="size-4 text-primary" />
             Próximos finales
           </h2>
           <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
@@ -160,11 +160,11 @@ export function DialogoFinales() {
         ) : (
           <>
             {resumen.prioritario !== null && (
-              <div className="mb-3 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2.5">
-                <p className="text-[11px] font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-300">
+              <div className="mb-3 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2.5">
+                <p className="text-[11px] font-semibold tracking-wider text-primary uppercase dark:text-orange-300">
                   Empezá por este
                 </p>
-                <p className="mt-1 text-xs text-orange-700/90 dark:text-orange-300/90">
+                <p className="mt-1 text-xs text-primary/90">
                   <strong>{resumen.prioritario.materia.nombre}</strong> es el que más te destraba:{' '}
                   {describirImpacto(resumen.prioritario)}.{' '}
                   {resumen.prioritario.oportunidad !== null && (
@@ -252,7 +252,7 @@ function BloqueLlamado({
     <div
       className={cx(
         'rounded-xl border p-3',
-        destacado && 'border-orange-500/40 bg-orange-500/[0.06]',
+        destacado && 'border-primary/40 bg-primary/[0.06]',
       )}
       style={destacado ? undefined : { borderColor: 'var(--border)' }}
     >
@@ -364,7 +364,7 @@ function LineaMesa({ final }: { final: FinalPendiente }) {
           'inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium',
           interpretada
             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-            : 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
+            : 'bg-primary/15 text-primary',
         )}
         title={
           interpretada

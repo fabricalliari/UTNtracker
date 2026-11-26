@@ -51,7 +51,7 @@ export function CorrelativaEdge({
   const resaltada = data?.resaltada === true;
   const atenuada = data?.atenuada === true;
 
-  const trazo = resaltada ? ACENTO.hex : COLOR_ARISTA[estado];
+  const trazo = resaltada ? ACENTO : COLOR_ARISTA[estado];
   const opacidad = atenuada ? 0.12 : resaltada ? 1 : OPACIDAD_ARISTA[estado];
 
   return (

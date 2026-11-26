@@ -115,19 +115,15 @@ export interface Layout {
  *
  * Las anuales y las del 1° cuatrimestre arrancan arriba; solo las exclusivas
  * del 2° cuatrimestre bajan y disparan el separador.
- *
- * Ojo: en el Plan 2023 **todas las obligatorias son anuales**, así que hoy el
- * separador no se dibuja nunca en el mapa de la carrera. Está implementado
- * igual porque las electivas sí son cuatrimestrales (Fase 4).
  */
 export function grupoCuatrimestre(regimen: Regimen): 1 | 2 {
   return regimen === 'cuatrimestral-2' ? 2 : 1;
 }
 
-/** Orden del Anexo I: primero el cuatrimestre, después el N° oficial. */
+/** Primero el tramo del año, después el número regional. */
 function compararMaterias(a: Materia, b: Materia): number {
   const grupo = grupoCuatrimestre(a.regimen) - grupoCuatrimestre(b.regimen);
-  return grupo !== 0 ? grupo : a.id - b.id;
+  return grupo !== 0 ? grupo : (a.codigoFRT ?? a.id) - (b.codigoFRT ?? b.id);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
